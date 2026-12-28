@@ -1031,6 +1031,79 @@ export function buildWorld(scene: THREE.Scene): WorldRefs {
     colliders.push({ x: jx, z: jz, r: 0.45 });
   });
 
+  // ---------- Flagship project buildings on the tower avenue ----------
+  // NeighborMart + PaperPilot frame the avenue in the player's first
+  // view from spawn, SmileCare sits just behind on the left — so the
+  // flagship projects are buildings you can see and walk up to, not
+  // only billboards in the far Projects Plaza. Walking to a front door
+  // opens that project's story card (same proximity system as the
+  // plaza billboards); E opens the live site where one exists.
+  const flagships: { index: number; x: number; z: number; w: number; h: number; d: number; lines: string[] }[] = [
+    { index: 0, x: -10.5, z: -25, w: 8, h: 12, d: 7, lines: ['Marketplace · Borrow · Rent · Sell', 'Live in production', 'Walk to the door — press E to open'] },
+    { index: 4, x: 10.5, z: -20.5, w: 8, h: 10, d: 7, lines: ['Offline document toolkit for Android', 'Scanner · OCR · PDF tools', 'Walk to the door to read its story'] },
+    { index: 3, x: -13, z: -37, w: 8, h: 8.5, d: 6.5, lines: ['Dental clinic website', 'React + Django · Online booking', 'Walk to the door — press E to open'] },
+  ];
+  for (const f of flagships) {
+    const p = PROJECTS[f.index];
+    const trim = new THREE.MeshStandardMaterial({ color: new THREE.Color(p.gradient[1]), roughness: 0.4, metalness: 0.35, flatShading: true, emissive: new THREE.Color(p.gradient[1]), emissiveIntensity: 0.18 });
+    const g = new THREE.Group();
+    g.position.set(f.x, 0, f.z);
+    // podium plate + accent carpet to the front door
+    const podium = box(f.w + 2.4, 0.18, f.d + 3.2, plateMat, 0, 0.09, 0.6);
+    podium.receiveShadow = true;
+    g.add(podium);
+    g.add(box(2.6, 0.06, 3.4, trim, 0, 0.2, f.d / 2 + 1.4));
+    // tower body in the project's own colours, lit windows
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(f.w, f.h, f.d),
+      new THREE.MeshStandardMaterial({ map: buildingTexture(p.gradient[0], 0.55, 101 + f.index * 17), roughness: 0.9 }),
+    );
+    body.position.y = f.h / 2 + 0.1;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+    g.add(box(f.w + 0.7, 0.55, f.d + 0.7, trim, 0, f.h + 0.35, 0));
+    // accent corner stripes on the front face
+    for (const sx of [-1, 1]) {
+      g.add(box(0.35, f.h, 0.18, trim, sx * (f.w / 2 - 0.35), f.h / 2 + 0.1, f.d / 2 + 0.05));
+    }
+    // glowing name sign on the front (spawn-facing) and avenue faces
+    const signTex = boardTexture(p.title.toUpperCase(), f.lines, p.gradient[1], 1024, 420);
+    const signMat = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.5, roughness: 0.85 });
+    const frontSign = new THREE.Mesh(new THREE.PlaneGeometry(f.w - 1.2, 3.2), signMat);
+    frontSign.position.set(0, f.h - 2.1, f.d / 2 + 0.06);
+    g.add(frontSign);
+    const innerSign = new THREE.Mesh(new THREE.PlaneGeometry(f.d - 0.8, 2.7), signMat);
+    const innerSide = f.x < 0 ? 1 : -1;
+    innerSign.position.set(innerSide * (f.w / 2 + 0.06), f.h - 2.1, 0);
+    innerSign.rotation.y = innerSide * (Math.PI / 2);
+    g.add(innerSign);
+    // front door with a gold lintel
+    g.add(box(2, 3.2, 0.16, STEEL, 0, 1.7, f.d / 2 + 0.05));
+    g.add(box(2.6, 0.4, 0.24, GOLD, 0, 3.5, f.d / 2 + 0.08));
+    // floating name label + soft halo in the project colour
+    const label = labelSprite(p.title.toUpperCase(), p.gradient[1]);
+    label.scale.set(8.5, 1.9, 1);
+    label.position.set(0, f.h + 1.5, 0);
+    g.add(label);
+    const halo = glowSprite(p.gradient[1], 12);
+    halo.position.set(0, f.h - 2.1, f.d / 2 + 0.4);
+    halo.scale.set(12, 7, 1);
+    halo.material.opacity = 0.26;
+    g.add(halo);
+    // pulsing-style ground ring at the door: walk here
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.15, 1.42, 36),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(p.gradient[1]), transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 0.24, f.d / 2 + 1.6);
+    g.add(ring);
+    scene.add(g);
+    boxes.push({ minX: f.x - f.w / 2, maxX: f.x + f.w / 2, minZ: f.z - f.d / 2, maxZ: f.z + f.d / 2 });
+    billboards.push({ x: f.x, z: f.z + f.d / 2 + 1.6, level: 0, index: f.index });
+  }
+
   // ---------- Ferris wheel ----------
   const wheelGroup = new THREE.Group();
   wheelGroup.position.set(-58, 0, 114);

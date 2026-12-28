@@ -341,7 +341,7 @@ export default function App() {
 
       {/* interact prompt */}
       {started && prompt && (
-        <div className="pointer-events-none absolute bottom-40 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-[#23130a] shadow-lg shadow-amber-400/30 sm:bottom-28">
+        <div className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-[#23130a] shadow-lg shadow-amber-400/30 ${project ? 'top-36 sm:top-auto sm:bottom-28' : 'bottom-40 sm:bottom-28'}`}>
           {prompt}
         </div>
       )}

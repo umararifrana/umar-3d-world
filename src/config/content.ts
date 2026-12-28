@@ -128,7 +128,7 @@ export const ZONE_INFO: Record<ZoneId, { title: string; body: string }> = {
   },
   projects: {
     title: 'Projects Plaza',
-    body: 'Six real products, built end to end. Walk up to any billboard to read its full story — or ride the tower lift into the clouds for the gallery in the sky.',
+    body: 'Six real products, built end to end. NeighborMart, PaperPilot and SmileCare now have their own buildings on the tower avenue — walk to a front door to read its story and open it live. Every project is also on a billboard here, and in the Cloud Gallery above the tower.',
   },
   skills: {
     title: 'Skills District',
